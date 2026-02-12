@@ -1,0 +1,36 @@
+# Query: presen
+# ContextLines: 1
+
+7 results - 4 files
+
+LICENSE:
+  108  work under this License, and how to view a copy of this License.  If
+  109: the interface presents a list of user commands or options, such as a
+  110  menu, a prominent item in the list meets this criterion.
+
+  306  is a consumer product regardless of whether the product has substantial
+  307: commercial, industrial or non-consumer uses, unless such uses represent
+  308  the only significant mode of use of the product.
+
+  371  
+  372:     c) Prohibiting misrepresentation of the origin of that material, or
+  373      requiring that modified versions of such material be marked in
+
+  566  the GNU General Public License from time to time.  Such new versions will
+  567: be similar in spirit to the present version, but may differ in detail to
+  568  address new problems or concerns.
+
+public\js\map.js:
+  81  
+  82:         // Add a layer to use the image to represent the data.
+  83          map.addLayer({
+
+views\about.ejs:
+  67                  <p class="col-12 col-sm-10 col-md-8  offset-0 offset-sm-1 offset-md-2 text-justify py-4">
+  68:                    <span>The novel coronavirus in the body is an antigen, and the human body will develop antibodies in its fight response against the viral infection. These antibodies, present in the plasma is nature’s vaccine which we can use to fight the infection”, Dr. Hakkim said. A patient can donate once in two weeks for up to two months from the date of discharge.
+  69                      </span>
+
+views\dashBoard.ejs:
+  63              <p class="lead pb-4 pt-2  col-12 text-center" style="opacity: 0.6; letter-spacing: 1.12px;">
+  64:                 <span>Presented by The Optimistic Nerds at MES WADIA</span>
+  65                  <br>
