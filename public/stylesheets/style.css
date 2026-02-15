@@ -1,32 +1,26 @@
-/* ===== Remove ALL default gaps ===== */
-html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    height: 100%;
-    overflow-x: hidden;
-    background: #000 !important;
-}
-
-html, body {
+/* ===== 1. RESET EVERYTHING ===== */
+* {
     margin: 0;
     padding: 0;
-    height: 100%;
+    box-sizing: border-box; /* Prevents elements from pushing outside their size */
+}
+
+html, body {
+    width: 100%;
+    height: 100%; /* Ensure the base is solid */
+    margin: 0;
+    padding: 0;
     overflow-x: hidden;
-    background: black;   /* fallback so white never shows */
 }
 
-/* Remove Bootstrap spacing */
-.container {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: 100% !important;
-}
-
-/* ===== FIRST PAGE FULL SCREEN ===== */
+/* ===== 2. THE FIRST PAGE (The Fix) ===== */
 .cbox {
-    height: 100vh;
     width: 100vw;
-
+    height: 100vh; /* Exactly the screen height */
+    
+    /* FIX: display: flow-root stops margin-collapse (the gap) */
+    display: flow-root; 
+    
     background-image: linear-gradient(
         45deg,
         rgba(39,39,38,0.62),
@@ -37,93 +31,64 @@ html, body {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
+    background-attachment: fixed; /* Keeps image locked to screen */
 
     color: aliceblue;
     position: relative;
-    overflow: hidden;
 }
 
-/* ===== TEXT + CONTENT ===== */
+/* ===== 3. CONTENT (No leaking margins) ===== */
 .box {
-    padding-top: 120px;
+    margin-top: 120px; /* This margin is now trapped inside .cbox */
+    padding: 0 10%;
 }
 
 .p {
     font-size: 47px;
     font-weight: bold;
     letter-spacing: 1.1px;
+    margin: 0; /* Remove default margins to be safe */
 }
 
-/* ===== BUTTON ===== */
+/* ===== 4. BUTTON ===== */
 .cbox .btn {
+    display: inline-block;
+    margin-top: 20px;
     color: whitesmoke;
     font-weight: 500;
     font-size: large;
     border: 1px solid whitesmoke;
     border-radius: 5px;
+    padding: 10px 20px;
+    text-decoration: none;
 }
 
 .cbox .btn:hover {
     background: whitesmoke;
     color: black;
-    border-radius: 10px;
     transition: 0.3s ease;
 }
 
-/* ===== POWERED SECTION ===== */
+/* ===== 5. POSITIONAL ELEMENTS ===== */
 .powered {
-    max-width: 200px;
     position: absolute;
     bottom: 5%;
+    left: 5%;
 }
 
-.powered i {
-    font-size: 30px;
-    color: aquamarine;
-}
-
-.powered span {
-    opacity: 0.6;
-}
-
-.powered p {
-    font-size: 12px;
-}
-
-/* ===== DOWN ARROW ===== */
 .downArrow {
-    font-size: 22px;
-    border: 1px solid whitesmoke;
-    border-radius: 5px;
     position: absolute;
     right: 7%;
     bottom: 8%;
-    opacity: 0.6;
+    font-size: 22px;
+    padding: 5px 10px;
+    border: 1px solid whitesmoke;
+    border-radius: 5px;
 }
 
-.downArrow:hover {
-    background: rgba(255,255,255,0.12);
-    opacity: 1;
-    cursor: pointer;
-}
-
-/* ===== MOBILE ===== */
+/* ===== 6. MOBILE ===== */
 @media screen and (max-width:700px) {
-
-    .powered {
-        display: none;
-    }
-
-    .box {
-        padding-top: 90px;
-    }
-
-    .p {
-        font-size: 28px;
-    }
-
-    .downArrow {
-        bottom: 2%;
-        right: 3%;
-    }
+    .p { font-size: 28px; }
+    .box { margin-top: 90px; }
+    .cbox { background-attachment: scroll; } /* Better for mobile performance */
 }
