@@ -33,6 +33,7 @@ app.use("/", require("./routes"));
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(process.env.PORT || 5000, () =>
-  console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`),
-);
+const port = process.env.PORT || 3000;
+app.listen(port, "0.0.0.0", () => {
+    console.log(`Serving on port ${port}`);
+});

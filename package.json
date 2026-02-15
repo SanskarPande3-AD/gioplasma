@@ -1,8 +1,18 @@
 {
-  "name": "Plasma_Donation_Initiative",
+  "name": "gio-plasma",
   "version": "1.0.0",
-  "description": "",
+  
   "main": "server.js",
+  "scripts":{
+  "start":"node server.js"
+  },
+  "dependencies":{"express":"^4.18.2",
+  "ejs":"^3.1.9",
+  "mongoose":"^7.0.0",
+  "dotenv":"^16.0.0"
+},
+
+
   "scripts": {
     "install-client": "npm install",
     "heroku-postbuild": "npm run install-client",

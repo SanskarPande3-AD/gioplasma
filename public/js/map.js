@@ -1,189 +1,158 @@
-const Form = document.getElementById('dist');
-const InputDist = document.getElementById('maxd');
-const div = document.getElementById('123');
-const div1 = document.getElementById('1234');
-mapboxgl.accessToken =
-  'pk.eyJ1IjoiZGVvcmUyMiIsImEiOiJja253dXcxb2MwZnowMnZtcGN2aWxydWt1In0.v7P4N0AirMvEb1184Vb0jQ';
-const map = new mapboxgl.Map({
-  container: 'map',
-  style: 'mapbox://styles/mapbox/streets-v11',
-  zoom: 9,
-  center: [window.localStorage.getItem("longitude"), window.localStorage.getItem("latitude")]
+// ================= GET HTML ELEMENTS =================
+const Form = document.getElementById("dist");
+const InputDist = document.getElementById("maxd");
+const div = document.getElementById("123");
+const div1 = document.getElementById("1234");
+
+// ================= USER LOCATION =================
+const userLat = Number(localStorage.getItem("latitude")) || 18.5204;
+const userLng = Number(localStorage.getItem("longitude")) || 73.8567;
+
+// ================= MAP INITIALIZE =================
+const map = L.map("map").setView([userLat, userLng], 12);
+
+// ================= TILE LAYER =================
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap contributors",
+}).addTo(map);
+
+// ================= MARKER LAYERS =================
+const donorsLayer = L.layerGroup().addTo(map);
+const banksLayer = L.layerGroup().addTo(map);
+
+// ================= ICONS =================
+const donorIcon = L.icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
 });
 
-// Fetch stores from API
-async function getDonors() {
-  const res = await fetch('/searchDonors', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ bloodgroup: window.localStorage.bloodgroup})
-  });
-  const data = await res.json();
- 
+const bankIcon = L.icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
 
-  const donors = data.data.donors.map(donor => {
-    return {
-      type: 'Feature',
-      geometry: {
-        type: 'Point',
-        coordinates: [
-          donor.location.coordinates[0],
-          donor.location.coordinates[1]
-        ]
-      },
-      properties: {
-        'icon':'embassy-15',
-        'description':
-          `<strong>${donor.name}</strong>
-          <p><strong>Age: </strong>${donor.age}</p>
-          <p><strong>Blood Group: </strong>${donor.bloodGroup}</p>
-          <p><strong>Gender: </strong>${donor.gender}</p>
-          <p><strong>Contact No.: </strong>${donor.contact}</p>
-          <p><strong>Weight: </strong>${donor.weight}</p>`,
-      }
-    };
-  });
-  const banks = data.data.banks.map(bank => {
-    return {
-      type: 'Feature',
-      geometry: {
-        type: 'Point',
-        coordinates: [
-          bank.location.coordinates[0],
-          bank.location.coordinates[1]
-        ]
-      },
-      properties: {
-        'icon':'hospital-15',
-        'description':
-          `<strong>${bank.name}</strong>
-          <p><strong>Contact: </strong>${bank.contact}</p>
-          <p><strong>Avaibility: </strong>${bank.availibility}</p>`,
-             }
-    };
-  });
-  const list = donors.concat(banks)
-  loadMap(list);
+// ================= LOAD DONORS + BANKS =================
+async function getDonors() {
+  try {
+    const res = await fetch("/searchDonors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bloodgroup: window.localStorage.getItem("bloodgroup"),
+      }),
+    });
+
+    const data = await res.json();
+    console.log("Search Data:", data);
+
+    donorsLayer.clearLayers();
+    banksLayer.clearLayers();
+
+    // ---------- DONORS ----------
+    if (data?.data?.donors?.length) {
+      data.data.donors.forEach((donor) => {
+        if (!donor?.location?.coordinates) return;
+
+        const lat = donor.location.coordinates[1];
+        const lng = donor.location.coordinates[0];
+
+        const marker = L.marker([lat, lng], { icon: donorIcon }).bindPopup(`
+            <b>${donor.name || "Donor"}</b><br>
+            Blood Group: ${donor.bloodGroup || ""}<br>
+            Contact: ${donor.contact || ""}
+          `);
+
+        donorsLayer.addLayer(marker);
+      });
+    }
+
+    // ---------- BLOOD BANKS ----------
+    if (data?.data?.banks?.length) {
+      data.data.banks.forEach((bank) => {
+        if (!bank?.location?.coordinates) return;
+
+        const lat = bank.location.coordinates[1];
+        const lng = bank.location.coordinates[0];
+
+        const marker = L.marker([lat, lng], { icon: bankIcon }).bindPopup(`
+            <b>${bank.name || "Blood Bank"}</b><br>
+            Contact: ${bank.contact || ""}<br>
+            Availability: ${bank.availibility || ""}
+          `);
+
+        banksLayer.addLayer(marker);
+      });
+    }
+  } catch (err) {
+    console.log("Map Loading Error:", err);
+  }
 }
 
-function loadMap(list) {
-  map.on('load', function () {
-        // Add a data source containing one point feature.
-        map.addSource('point', {
-          'type': 'geojson',
-          'data': {
-            'type': 'FeatureCollection',
-            'features': list
-          }
-        });
-
-        // Add a layer to use the image to represent the data.
-        map.addLayer({
-          'id': 'points',
-          'type': 'symbol',
-          'source': 'point',
-          'layout': {
-          'icon-image': '{icon}',
-          'icon-size':2,
-          'icon-allow-overlap': true
-          }
-          });
-        map.on('click', 'points', function (e) {
-          var coordinates = e.features[0].geometry.coordinates.slice();
-          var description = e.features[0].properties.description;
-
-          // Ensure that if the map is zoomed out such that multiple
-          // copies of the feature are visible, the popup appears
-          // over the copy being pointed to.
-          while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-          }
-
-          new mapboxgl.Popup()
-            .setLngLat(coordinates)
-            .setHTML(description)
-            .addTo(map);
-        });
-
-        // Change the cursor to a pointer when the mouse is over the places layer.
-        map.on('mouseenter', 'places', function () {
-          map.getCanvas().style.cursor = 'pointer';
-        });
-
-        // Change it back to a pointer when it leaves.
-        map.on('mouseleave', 'places', function () {
-          map.getCanvas().style.cursor = '';
-        });
-      }
-    );
-  };
-
+// ================= SHOW LIST + FILTER =================
 async function showList(e) {
   e.preventDefault();
-    console.log("Clicked")
-    document.getElementById("err").style.display = "none"
-    const res = await fetch('/showlist', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ bloodgroup: window.localStorage.bloodgroup,lng:localStorage.getItem('longitude'),lat:localStorage.getItem('latitude'),dist:InputDist.value*1000})
+
+  document.getElementById("err").style.display = "none";
+
+  try {
+    const res = await fetch("/showlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bloodgroup: localStorage.getItem("bloodgroup"),
+        lng: localStorage.getItem("longitude"),
+        lat: localStorage.getItem("latitude"),
+        dist: InputDist.value * 1000,
+      }),
     });
+
     const data = await res.json();
-    console.log(data);
+    console.log("List Data:", data);
 
-
-    
-    if(!data.data.donorslist.length && data.data.banklist.length ){
-       document.getElementById('err').textContent = "No Donors exists in such region."
-       document.getElementById("err").style.display = "block"
+    if (!data?.data?.donorslist?.length && !data?.data?.banklist?.length) {
+      document.getElementById("err").style.display = "block";
     }
 
-    else if(!data.data.banklist.length && data.data.donorslist.length  ){
-      document.getElementById('err').textContent = "No Blood Banks exists in such region."
-      document.getElementById("err").style.display = "block"
-   }
-   
-   else if(!data.data.banklist.length && !data.data.donorslist.length){
-    document.getElementById('err').textContent = "Neither Blood Banks  nor Donors exists in such region."
-    document.getElementById("err").style.display = "block"
-   }
+    // ---------- DONOR LIST ----------
+    div.innerHTML = (data?.data?.donorslist || [])
+      .map(
+        (d) => `
+      <div class="col-12 Box col-sm-10 col-md-5 px-4">
+        <p>Name: <span>${d.name}</span></p>
+        <p>Blood Group: <span>${d.bloodGroup}</span></p>
+        <p>Contact: <span>${d.contact}</span></p>
+        <p>Address: <span>${d.location?.formattedAddress || ""}</span></p>
+      </div>
+    `,
+      )
+      .join("");
 
-    if(data.data.banklist.length || data.data.donorslist.length) {
-      
+    // ---------- BANK LIST ----------
+    div1.innerHTML = (data?.data?.banklist || [])
+      .map(
+        (b) => `
+      <div class="col-12 Box col-sm-10 col-md-5 px-4">
+        <p>Name: <span>${b.name}</span></p>
+        <p>Contact: <span>${b.contact}</span></p>
+        <p>Availability: <span>${b.availibility}</span></p>
+        <p>Address: <span>${b.location?.formattedAddress || ""}</span></p>
+      </div>
+    `,
+      )
+      .join("");
 
-    let string1 = ""
-    data.data.donorslist.forEach(donor => {
-      string1=string1+
-      `<div class="col-12 Box  col-sm-10 col-md-5  offset-0 offset-sm-1 offset-md-1 px-4 ">
-          
-      <p class="pt-4  lead" style="color: rgb(69, 145, 211)"><b></b></p>
-      <p>Name :<span class="a px-3 py-1">${donor.name}</span> </p>
-      <p>Blood Group :<span class="a px-3 py-1">${donor.bloodGroup}</span> </p>
-  
-      <p>Contact No. : <span class="a">${donor.contact}</span></p>
-      <p>Address  :   <span class="a">${donor.location.formattedAddress}</span> </p></div>`
-    });
-    div.innerHTML = string1
-    let string=""
-    data.data.banklist.forEach(bank => {
-      console.log(bank)
-      string = string+
-      `<div class="col-12 Box  col-sm-10 col-md-5  offset-0 offset-sm-1 offset-md-1 px-4 ">
-          
-      <p class="pt-4  lead" style="color: rgb(69, 145, 211)"><b></b></p>
-      <p>Name :<span class="a px-3 py-1">${bank.name}</span> </p>
-      <p>Contact No. : <span class="a">${bank.contact}</span></p>
-      <p>Availibility : <span class="a">${bank.availibility}</span></p>
-      <p>Address  :   <span class="a">${bank.location.formattedAddress}</span> </p></div>`
-    });
-    div1.innerHTML=string
-    }
+    // Reload markers after filter
+    getDonors();
+  } catch (err) {
+    console.log("List Error:", err);
   }
-  
-console.log(window.localStorage)
-Form.addEventListener('submit', showList);
-console.log(Form)
+}
+
+// ================= EVENTS =================
+Form.addEventListener("submit", showList);
+
+// ================= INITIAL LOAD =================
 getDonors();

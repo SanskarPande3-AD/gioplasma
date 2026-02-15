@@ -1,96 +1,128 @@
-.cbox{
-    min-height: 100vh;
-    min-width: 100vw;
-    background-image: linear-gradient(45deg, rgba(39, 39, 38, 0.62), rgba(39, 39, 38, 0.62)), url(
-     'https://cdn.pixabay.com/photo/2017/11/11/21/19/drink-2940555_1280.jpg');
-    background-repeat: no-repeat;
-    background-position: fixed;
-    background-size: 100% 100%;
-    color: aliceblue;
-}
-.cbox ul .b {
-    text-decoration: none;
-    color: aliceblue;
+/* ===== Remove ALL default gaps ===== */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 100%;
+    overflow-x: hidden;
+    background: #000 !important;
 }
 
-.box{
-    padding-top: 145px ;
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow-x: hidden;
+    background: black;   /* fallback so white never shows */
 }
- 
-.p{
+
+/* Remove Bootstrap spacing */
+.container {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+}
+
+/* ===== FIRST PAGE FULL SCREEN ===== */
+.cbox {
+    height: 100vh;
+    width: 100vw;
+
+    background-image: linear-gradient(
+        45deg,
+        rgba(39,39,38,0.62),
+        rgba(39,39,38,0.62)
+    ),
+    url('https://cdn.pixabay.com/photo/2017/11/11/21/19/drink-2940555_1280.jpg');
+
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+
+    color: aliceblue;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ===== TEXT + CONTENT ===== */
+.box {
+    padding-top: 120px;
+}
+
+.p {
     font-size: 47px;
     font-weight: bold;
-    letter-spacing: 1.10px;
+    letter-spacing: 1.1px;
 }
- 
-.cbox .btn{
+
+/* ===== BUTTON ===== */
+.cbox .btn {
     color: whitesmoke;
     font-weight: 500;
     font-size: large;
-    letter-spacing: 1.09px;
     border: 1px solid whitesmoke;
     border-radius: 5px;
 }
 
-.cbox .btn:hover{
+.cbox .btn:hover {
     background: whitesmoke;
+    color: black;
     border-radius: 10px;
-    font-weight: bold;
-    transition: all 0.42s linear;
+    transition: 0.3s ease;
 }
 
-.powered{
+/* ===== POWERED SECTION ===== */
+.powered {
     max-width: 200px;
     position: absolute;
     bottom: 5%;
 }
 
-.powered i{
+.powered i {
     font-size: 30px;
     color: aquamarine;
 }
 
-.powered span{
-    opacity: 0.56;
+.powered span {
+    opacity: 0.6;
 }
 
-.powered p{
+.powered p {
     font-size: 12px;
-    font-weight: 400;
-    opacity: 0.9;
 }
 
-.downArrow{
+/* ===== DOWN ARROW ===== */
+.downArrow {
     font-size: 22px;
     border: 1px solid whitesmoke;
     border-radius: 5px;
-    display: inline-block;
     position: absolute;
     right: 7%;
-    bottom: 8.5%;
-    opacity: 0.5;
+    bottom: 8%;
+    opacity: 0.6;
 }
 
-.downArrow:hover{
-    background: linear-gradient(rgba(255, 255, 255,0.122),rgba(255, 255, 255,0.122));
+.downArrow:hover {
+    background: rgba(255,255,255,0.12);
     opacity: 1;
     cursor: pointer;
-    transition: 0.12s linear all;
 }
 
+/* ===== MOBILE ===== */
+@media screen and (max-width:700px) {
 
-@media screen and (max-width:600px){
-    .powered{
-        visibility: hidden;
+    .powered {
+        display: none;
     }
-    .box{
-        padding-top: 125px;
+
+    .box {
+        padding-top: 90px;
     }
-    .p{
+
+    .p {
         font-size: 28px;
     }
-    .downArrow{
-        position: absolute;
+
+    .downArrow {
         bottom: 2%;
         right: 3%;
     }

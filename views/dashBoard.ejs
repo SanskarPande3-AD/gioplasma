@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="/stylesheets/footer.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+
 </head>
 <body>
     <div class="container-fluid cbox">
@@ -85,7 +87,8 @@
         </a>
 
     </div>
-    
+    <div id="map" style="width:100%; height:500px;"></div>
+
     <footer id="team" class="footer-distributed">
 
         <div class="footer-left">
@@ -155,7 +158,10 @@
         </div>
 
     </footer>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+
 </body>
  
 <script src="/js/dashBoard.js"></script>
+<script src="/js/map.js"></script>
 </html>
